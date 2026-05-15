@@ -140,7 +140,11 @@ export default function App() {
               <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 {tx.tripDetails}
               </h2>
-              <TripForm onSubmit={handleSubmit} loading={loading} />
+              <TripForm
+                onSubmit={handleSubmit}
+                loading={loading}
+                error={error}
+              />
 
               {loading && (
                 <div className="mt-4 flex items-start gap-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
@@ -153,12 +157,6 @@ export default function App() {
                     <br />
                     <span className="text-xs opacity-75">{tx.loadingHint}</span>
                   </span>
-                </div>
-              )}
-
-              {error && (
-                <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">
-                  {error}
                 </div>
               )}
             </div>

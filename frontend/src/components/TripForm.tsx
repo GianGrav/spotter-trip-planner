@@ -6,9 +6,10 @@ import { useT } from "../i18n";
 interface Props {
   onSubmit: (data: TripFormData) => void;
   loading: boolean;
+  error?: string | null;
 }
 
-export function TripForm({ onSubmit, loading }: Props) {
+export function TripForm({ onSubmit, loading, error }: Props) {
   const { lang } = useApp();
   const tx = useT(lang);
 
@@ -89,6 +90,13 @@ export function TripForm({ onSubmit, loading }: Props) {
           required
         />
       </div>
+
+      {error && (
+        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-300">
+          <span className="mt-0.5 shrink-0">⚠️</span>
+          <span>{error}</span>
+        </div>
+      )}
 
       <button
         type="submit"
