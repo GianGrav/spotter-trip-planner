@@ -6,18 +6,6 @@ import pytest
 from hos.engine import plan_trip, SPEED_MPH
 
 
-def _events(miles_to_pickup=10, miles_to_dropoff=100, cycle_used=0.0):
-    evts, _ = plan_trip(
-        current_location="Start",
-        pickup_location="Pickup",
-        dropoff_location="Dropoff",
-        miles_to_pickup=miles_to_pickup,
-        miles_to_dropoff=miles_to_dropoff,
-        cycle_hours_used=cycle_used,
-    )
-    return evts
-
-
 def _types(events):
     return [e.type for e in events]
 

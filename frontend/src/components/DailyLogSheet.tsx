@@ -12,9 +12,8 @@ const GRID_W = GRID_RIGHT - GRID_LEFT;   // width for 24 hours
 
 const HEADER_H = 110;      // header section height
 const ROW_H = 38;          // height of each duty-status row
-const ROWS = 4;
 const GRID_TOP = HEADER_H + 30; // y where grid rows start
-const GRID_BOTTOM = GRID_TOP + ROWS * ROW_H;
+const GRID_BOTTOM = GRID_TOP + 4 * ROW_H;
 
 const REMARKS_TOP = GRID_BOTTOM + 20;
 
@@ -129,7 +128,7 @@ export function DailyLogSheet({ log, tripMiles }: Props) {
           if (isHour) return null;
           return (
             <g key={i}>
-              {Array.from({ length: ROWS }, (_, row) => {
+              {Array.from({ length: 4 }, (_, row) => {
                 const y = GRID_TOP + row * ROW_H;
                 const tickH = isHalf ? 5 : 3;
                 return (

@@ -3,8 +3,8 @@ import L from "leaflet";
 import type { TripPlanResponse } from "../types";
 import "leaflet/dist/leaflet.css";
 
-// Fix Leaflet default marker icons broken by Vite bundling
-delete (L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl;
+// Vite bundles assets in a way that breaks Leaflet's default icon URL resolution.
+// Override with CDN URLs so markers render correctly.
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",

@@ -12,10 +12,9 @@ FMCSA rules enforced (49 CFR Part 395, property-carrying drivers):
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, field
-from typing import List
+from dataclasses import dataclass
 
-from hos.events import Event, DUTY_STATUS_MAP
+from hos.events import Event
 
 # ── constants ────────────────────────────────────────────────────────────────
 SPEED_MPH: float = 55.0
@@ -297,7 +296,6 @@ def _build_daily_logs(events: list[Event], total_trip_miles: float) -> list[dict
                     remarks.append({"hour": cursor, "location": ev.location, "status": "Off Duty"})
                     prev_status = "off"
 
-            status_key = ev.duty_status.replace("_duty", "").replace("off", "off")
             display = {
                 "off_duty": "off",
                 "sleeper": "sleeper",

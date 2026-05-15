@@ -10,12 +10,11 @@ export async function planTrip(form: TripFormData): Promise<TripPlanResponse> {
   });
 
   if (!resp.ok) {
-    const body = await resp.json().catch(() => ({}));
+    const body = await resp.json().catch(() => ({})) as Record<string, unknown>;
     const msg =
-      body.error ??
-      Object.values(body).flat().join(" ") ??
-      `Server error ${resp.status}`;
-    throw new Error(msg as string);
+      (body.error as string) ??
+      (Object.values(body).flat().join(" ") || `Server error ${resp.status}`);
+    throw new Error(msg);
   }
 
   return resp.json() as Promise<TripPlanResponse>;
