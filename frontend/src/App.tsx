@@ -123,10 +123,10 @@ export default function App() {
           </div>
           <div className="flex items-center gap-2">
             <ToggleBtn onClick={toggleLang}>
-              {lang === "en" ? "🇪🇸 ES" : "🇺🇸 EN"}
+              {lang === "en" ? "🇺🇸 EN" : "🇪🇸 ES"}
             </ToggleBtn>
             <ToggleBtn onClick={toggleTheme}>
-              {theme === "light" ? "🌙" : "☀️"}
+              {theme === "light" ? "☀️" : "🌙"}
             </ToggleBtn>
           </div>
         </div>
