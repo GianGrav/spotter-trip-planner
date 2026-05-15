@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { TripFormData } from "../types";
+import { useApp } from "../AppContext";
+import { useT } from "../i18n";
 
 interface Props {
   onSubmit: (data: TripFormData) => void;
@@ -7,6 +9,9 @@ interface Props {
 }
 
 export function TripForm({ onSubmit, loading }: Props) {
+  const { lang } = useApp();
+  const tx = useT(lang);
+
   const [form, setForm] = useState<TripFormData>({
     current_location: "",
     pickup_location: "",
@@ -21,51 +26,43 @@ export function TripForm({ onSubmit, loading }: Props) {
         [k]: k === "cycle_hours_used" ? Number(e.target.value) : e.target.value,
       }));
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit(form);
-  };
-
   const inputCls =
-    "w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500";
-  const labelCls = "block text-sm font-medium text-gray-700 mb-1";
+    "w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 " +
+    "focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 " +
+    "dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:border-blue-400";
+  const labelCls =
+    "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1";
+
+  const fields: { key: keyof TripFormData; label: string; placeholder: string; type?: string }[] = [
+    { key: "current_location", label: tx.currentLocation, placeholder: tx.placeholderCurrent },
+    { key: "pickup_location",  label: tx.pickupLocation,  placeholder: tx.placeholderPickup },
+    { key: "dropoff_location", label: tx.dropoffLocation, placeholder: tx.placeholderDropoff },
+  ];
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label className={labelCls}>Current Location</label>
-        <input
-          className={inputCls}
-          placeholder="e.g. Chicago, IL"
-          value={form.current_location}
-          onChange={set("current_location")}
-          required
-        />
-      </div>
-      <div>
-        <label className={labelCls}>Pickup Location</label>
-        <input
-          className={inputCls}
-          placeholder="e.g. Indianapolis, IN"
-          value={form.pickup_location}
-          onChange={set("pickup_location")}
-          required
-        />
-      </div>
-      <div>
-        <label className={labelCls}>Dropoff Location</label>
-        <input
-          className={inputCls}
-          placeholder="e.g. Nashville, TN"
-          value={form.dropoff_location}
-          onChange={set("dropoff_location")}
-          required
-        />
-      </div>
+    <form
+      onSubmit={(e) => { e.preventDefault(); onSubmit(form); }}
+      className="space-y-4"
+    >
+      {fields.map(({ key, label, placeholder }) => (
+        <div key={key}>
+          <label className={labelCls}>{label}</label>
+          <input
+            className={inputCls}
+            placeholder={placeholder}
+            value={form[key] as string}
+            onChange={set(key)}
+            required
+          />
+        </div>
+      ))}
+
       <div>
         <label className={labelCls}>
-          Cycle Hours Used (last 8 days)
-          <span className="ml-1 text-xs text-gray-500">0–70</span>
+          {tx.cycleHours}
+          <span className="ml-1 text-xs text-gray-400 dark:text-gray-500">
+            ({tx.cycleHoursHint})
+          </span>
         </label>
         <input
           className={inputCls}
@@ -78,12 +75,13 @@ export function TripForm({ onSubmit, loading }: Props) {
           required
         />
       </div>
+
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+        className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
       >
-        {loading ? "Planning trip…" : "Plan Trip"}
+        {loading ? tx.planning : tx.planTrip}
       </button>
     </form>
   );

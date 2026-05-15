@@ -1,6 +1,8 @@
 import { MapContainer, TileLayer, Polyline, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 import type { TripEvent, TripPlanResponse } from "../types";
+import { useApp } from "../AppContext";
+import { useT } from "../i18n";
 import "leaflet/dist/leaflet.css";
 
 // @ts-expect-error — intentional deletion of internal Leaflet method for Vite compatibility
@@ -37,12 +39,7 @@ const STOP_ICONS: Partial<Record<TripEvent["type"], L.DivIcon>> = {
   restart_34h: circleIcon("#b91c1c", "🔄", 26),
 };
 
-const STOP_LABELS: Partial<Record<TripEvent["type"], string>> = {
-  fuel:         "Fuel Stop (15 min)",
-  break_30min:  "30-min Break",
-  off_duty_10h: "10-hour Rest",
-  restart_34h:  "34-hour Restart",
-};
+// Stop labels come from i18n at render time
 
 // ── route interpolation ───────────────────────────────────────────────────────
 function atFraction(coords: [number, number][], frac: number): [number, number] {
@@ -82,6 +79,8 @@ interface Props {
 }
 
 export function RouteMap({ plan }: Props) {
+  const { lang } = useApp();
+  const tx = useT(lang);
   const { route, events, total_miles } = plan;
   const center = route.coordinates[Math.floor(route.coordinates.length / 2)];
   const stops = stopMarkers(events, route.coordinates, total_miles);
@@ -112,7 +111,7 @@ export function RouteMap({ plan }: Props) {
       {stops.map(({ ev, pos }, i) => (
         <Marker key={`s${i}`} position={pos} icon={STOP_ICONS[ev.type]!}>
           <Popup>
-            <strong>{STOP_LABELS[ev.type]}</strong>
+            <strong>{tx.stopLabels[ev.type] ?? ev.type}</strong>
             <br />
             <span style={{ fontSize: 12, color: "#444" }}>
               {fmtTime(ev.start)} → {fmtTime(ev.end)}

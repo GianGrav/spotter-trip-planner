@@ -1,4 +1,6 @@
 import type { DailyLogData } from "../types";
+import { useApp } from "../AppContext";
+import { useT } from "../i18n";
 
 // ── SVG layout constants ──────────────────────────────────────────────────────
 const SVG_W = 900;
@@ -28,7 +30,7 @@ const ROW_INDEX: Record<string, number> = {
   on_duty: 3,
 };
 
-const ROW_LABELS = ["1. Off Duty", "2. Sleeper\n   Berth", "3. Driving", "4. On Duty\n   (not driving)"];
+// Row labels come from i18n (set at render time)
 
 const STATUS_COLOR: Record<string, string> = {
   off: "#94a3b8",
@@ -50,6 +52,9 @@ interface Props {
 }
 
 export function DailyLogSheet({ log, tripMiles }: Props) {
+  const { lang } = useApp();
+  const tx = useT(lang);
+  const ROW_LABELS = tx.logRowLabels;
   const { date, total_miles, grid_segments, remarks, totals } = log;
 
   return (
@@ -61,32 +66,32 @@ export function DailyLogSheet({ log, tripMiles }: Props) {
       >
         {/* ── Header ────────────────────────────────────────────────────── */}
         <text x={16} y={22} fontSize={14} fontWeight="bold">
-          Driver's Daily Log
+          {tx.logTitle}
         </text>
         <text x={16} y={38} fontSize={9} fill="#555">
-          (24 hours)
+          {tx.log24h}
         </text>
         <text x={350} y={22} fontSize={11} fontWeight="bold">
           {date}
         </text>
         <text x={350} y={36} fontSize={9} fill="#555">
-          Original — File at home terminal.
+          {tx.logOriginal}
         </text>
         <text x={350} y={48} fontSize={9} fill="#555">
-          Duplicate — Driver retains for 8 days.
+          {tx.logDuplicate}
         </text>
 
         {/* Miles boxes */}
         <rect x={16} y={55} width={110} height={22} rx={2} fill="none" stroke="#999" />
         <text x={71} y={66} fontSize={8} fill="#777" textAnchor="middle">
-          Total Miles Driving Today
+          {tx.logMilesDriving}
         </text>
         <text x={71} y={74} fontSize={10} fontWeight="bold" textAnchor="middle">
           {total_miles.toFixed(0)}
         </text>
         <rect x={132} y={55} width={110} height={22} rx={2} fill="none" stroke="#999" />
         <text x={187} y={66} fontSize={8} fill="#777" textAnchor="middle">
-          Total Mileage Today
+          {tx.logMileageToday}
         </text>
         <text x={187} y={74} fontSize={10} fontWeight="bold" textAnchor="middle">
           {tripMiles ?? total_miles}
@@ -253,28 +258,22 @@ export function DailyLogSheet({ log, tripMiles }: Props) {
             </g>
           );
         })}
-        <text
-          x={GRID_RIGHT + MARGIN_RIGHT / 2 - 2}
-          y={GRID_TOP - 10}
-          fontSize={7}
-          textAnchor="middle"
-          fill="#555"
-        >
-          Total
-        </text>
-        <text
-          x={GRID_RIGHT + MARGIN_RIGHT / 2 - 2}
-          y={GRID_TOP - 3}
-          fontSize={7}
-          textAnchor="middle"
-          fill="#555"
-        >
-          Hours
-        </text>
+        {tx.logTotalHours.split("\n").map((line, i) => (
+          <text
+            key={i}
+            x={GRID_RIGHT + MARGIN_RIGHT / 2 - 2}
+            y={GRID_TOP - 10 + i * 7}
+            fontSize={7}
+            textAnchor="middle"
+            fill="#555"
+          >
+            {line}
+          </text>
+        ))}
 
         {/* ── Remarks section ───────────────────────────────────────────── */}
         <text x={16} y={REMARKS_TOP + 12} fontSize={10} fontWeight="bold">
-          Remarks
+          {tx.logRemarks}
         </text>
         <line
           x1={16} y1={REMARKS_TOP + 16}
@@ -299,19 +298,13 @@ export function DailyLogSheet({ log, tripMiles }: Props) {
 
         {/* ── Legend ───────────────────────────────────────────────────── */}
         {Object.entries(STATUS_COLOR).map(([status, color], i) => {
-          const labels: Record<string, string> = {
-            off: "Off Duty",
-            sleeper: "Sleeper Berth",
-            driving: "Driving",
-            on_duty: "On Duty (not driving)",
-          };
           const x = 16 + i * 185;
           const y = SVG_H - 18;
           return (
             <g key={status}>
               <rect x={x} y={y - 8} width={12} height={8} fill={color} opacity={0.75} rx={1} />
               <text x={x + 16} y={y - 1} fontSize={7} fill="#555">
-                {labels[status]}
+                {tx.logStatusLabels[status] ?? status}
               </text>
             </g>
           );
