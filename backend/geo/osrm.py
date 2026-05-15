@@ -27,18 +27,29 @@ def get_route(
     resp.raise_for_status()
     data = resp.json()
 
-    if data.get("code") != "Ok" or not data.get("routes"):
-        raise ValueError("OSRM returned no route")
+    if data.get("code") != "Ok":
+        raise ValueError(f"OSRM error: {data.get('message', 'no route found')}")
 
-    route = data["routes"][0]
-    distance_miles = route["distance"] / 1609.344  # meters → miles
-    duration_seconds = route["duration"]
+    routes = data.get("routes")
+    if not routes or not isinstance(routes, list):
+        raise ValueError("OSRM returned no routes")
+
+    route = routes[0]
+    distance_m = route.get("distance")
+    duration_s = route.get("duration")
+    geometry = route.get("geometry", {})
+    raw_coords = geometry.get("coordinates", [])
+
+    if distance_m is None or duration_s is None or not raw_coords:
+        raise ValueError("OSRM response missing distance, duration, or geometry")
+
+    distance_miles = distance_m / 1609.344  # meters → miles
 
     # GeoJSON coordinates are [lon, lat]; convert to [lat, lon] for Leaflet
-    coords = [[pt[1], pt[0]] for pt in route["geometry"]["coordinates"]]
+    coords = [[pt[1], pt[0]] for pt in raw_coords]
 
     return {
         "distance_miles": round(distance_miles, 2),
-        "duration_seconds": round(duration_seconds, 0),
+        "duration_seconds": round(float(duration_s), 0),
         "geometry": coords,
     }

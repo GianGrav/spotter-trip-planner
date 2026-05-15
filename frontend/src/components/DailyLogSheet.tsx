@@ -234,8 +234,8 @@ export function DailyLogSheet({ log, tripMiles }: Props) {
         })}
 
         {/* ── Hour totals (right side) ───────────────────────────────────── */}
-        {["off", "sleeper", "driving", "on_duty"].map((key, ri) => {
-          const val = totals[key as keyof typeof totals] ?? 0;
+        {(["off", "sleeper", "driving", "on_duty"] as const).map((key, ri) => {
+          const val = totals[key] ?? 0;
           const y = GRID_TOP + ri * ROW_H + ROW_H / 2;
           return (
             <g key={ri}>

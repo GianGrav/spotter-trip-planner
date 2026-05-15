@@ -82,8 +82,11 @@ export function RouteMap({ plan }: Props) {
   const { lang } = useApp();
   const tx = useT(lang);
   const { route, events, total_miles } = plan;
-  const center = route.coordinates[Math.floor(route.coordinates.length / 2)];
-  const stops = stopMarkers(events, route.coordinates, total_miles);
+  const coords = route.coordinates;
+  const center: [number, number] = coords.length > 0
+    ? coords[Math.floor(coords.length / 2)]
+    : [39.5, -98.35]; // fallback: center of continental US
+  const stops = stopMarkers(events, coords, total_miles);
 
   return (
     <MapContainer
@@ -96,7 +99,7 @@ export function RouteMap({ plan }: Props) {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
-      <Polyline positions={route.coordinates} color="#2563eb" weight={4} opacity={0.8} />
+      <Polyline positions={coords} color="#2563eb" weight={4} opacity={0.8} />
 
       {/* Current / pickup / dropoff waypoints */}
       {route.waypoints.map((wp, i) => (

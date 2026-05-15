@@ -50,7 +50,7 @@ export function TripForm({ onSubmit, loading }: Props) {
           <input
             className={inputCls}
             placeholder={placeholder}
-            value={form[key] as string}
+            value={String(form[key])}
             onChange={set(key)}
             required
           />

@@ -3,7 +3,7 @@ HOS engine tests — all 6 cases from CLAUDE.md must pass.
 Run with: pytest hos/test_engine.py -v
 """
 import pytest
-from hos.engine import plan_trip, SPEED_MPH
+from hos.engine import plan_trip
 
 
 def _types(events):
@@ -142,3 +142,34 @@ def test_daily_log_totals_sum_to_24():
     for log in logs:
         total = sum(log["totals"].values())
         assert abs(total - 24.0) < 0.1, f"Day totals don't sum to 24: {total:.2f}"
+
+
+# ── Extra edge cases ──────────────────────────────────────────────────────────
+def test_zero_distance_to_pickup():
+    """miles_to_pickup=0: no driving before pickup, only pickup then drive to dropoff."""
+    evts, logs = plan_trip("A", "B", "C", 0, 100, 0.0)
+    types = _types(evts)
+    assert types[0] == "pickup"
+    assert len(logs) == 1
+    total_miles = sum(e.miles for e in evts if e.type == "drive")
+    assert abs(total_miles - 100) < 1.0
+
+
+def test_exactly_1000_miles_no_fuel():
+    """Exactly 1000 miles must NOT trigger a fuel stop (threshold is strictly >1000)."""
+    evts, _ = plan_trip("A", "B", "C", 500, 500, 0.0)
+    assert _types(evts).count("fuel") == 0
+
+
+def test_two_fuel_stops_at_2001_miles():
+    """2001 miles of driving should trigger exactly 2 fuel stops."""
+    evts, _ = plan_trip("A", "B", "C", 1000, 1001, 0.0)
+    assert _types(evts).count("fuel") == 2
+
+
+def test_drive_since_break_not_reset_by_on_duty():
+    """Pickup (on-duty not driving) must NOT reset the 8h break counter."""
+    # 440 mi to pickup (8h) + pickup (1h on-duty) + 1 more mile: break should trigger
+    evts, _ = plan_trip("A", "B", "C", 440, 50, 0.0)
+    types = _types(evts)
+    assert "break_30min" in types, "Break should be required after on-duty does not reset counter"
