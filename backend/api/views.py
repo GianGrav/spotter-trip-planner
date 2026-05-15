@@ -45,7 +45,7 @@ class TripPlanView(APIView):
         miles_to_pickup = leg1["distance_miles"]
         miles_to_dropoff = leg2["distance_miles"]
 
-        events, daily_logs = plan_trip(
+        events, daily_logs, hos_remaining = plan_trip(
             current_location=current_loc,
             pickup_location=pickup_loc,
             dropoff_location=dropoff_loc,
@@ -68,6 +68,7 @@ class TripPlanView(APIView):
                 ],
             },
             "daily_logs": daily_logs,
+            "hos_remaining": hos_remaining,
             "total_miles": round(miles_to_pickup + miles_to_dropoff, 1),
             "estimated_duration_hours": round(
                 max((e.end for e in events), default=0.0), 2

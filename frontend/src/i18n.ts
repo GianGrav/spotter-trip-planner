@@ -76,6 +76,22 @@ const translations = {
       restart_34h:  "34-hour Restart",
     } as Record<string, string>,
 
+    // Trip start date
+    tripStartDate: "Trip Start Date",
+
+    // HOS remaining
+    hosRemainingTitle: "HOS Status After Trip",
+    hosRemainingSubtitle: "Driver's available hours at the end of this trip",
+    hosCycle: "70h Cycle",
+    hosWindow: "14h Drive Window",
+    hosBreak: "8h Since Last Break",
+    hosRemaining: "remaining",
+    hosExhausted: "EXHAUSTED",
+    hosCycleUsed: "of 70h used",
+
+    // Print
+    printLogs: "Print Logs",
+
     // Daily log
     logTitle: "Driver's Daily Log",
     log24h: "(24 hours)",
@@ -164,6 +180,22 @@ const translations = {
       off_duty_10h: "Reposo 10 h",
       restart_34h:  "Reinicio 34 h",
     } as Record<string, string>,
+
+    // Trip start date
+    tripStartDate: "Fecha de Inicio del Viaje",
+
+    // HOS remaining
+    hosRemainingTitle: "Estado HOS al Finalizar el Viaje",
+    hosRemainingSubtitle: "Horas disponibles del conductor al terminar este viaje",
+    hosCycle: "Ciclo 70h",
+    hosWindow: "Ventana de Manejo 14h",
+    hosBreak: "8h Desde Último Descanso",
+    hosRemaining: "restantes",
+    hosExhausted: "AGOTADO",
+    hosCycleUsed: "de 70h usadas",
+
+    // Print
+    printLogs: "Imprimir Registros",
 
     logTitle: "Registro Diario del Conductor",
     log24h: "(24 horas)",

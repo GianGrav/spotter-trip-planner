@@ -54,10 +54,10 @@ def plan_trip(
     miles_to_pickup: float,
     miles_to_dropoff: float,
     cycle_hours_used: float,
-) -> tuple[list[Event], list[dict]]:
+) -> tuple[list[Event], list[dict], dict]:
     """
-    Returns (events, daily_logs).
-    daily_logs: one dict per calendar day with grid_segments, totals, remarks, total_miles.
+    Returns (events, daily_logs, hos_remaining).
+    hos_remaining: HOS counters left at trip end — useful for the driver's next shift.
     """
     state = _State(cycle_hours=cycle_hours_used)
     events: list[Event] = []
@@ -80,7 +80,14 @@ def plan_trip(
     _on_duty_activity("dropoff", DROPOFF_DURATION, state, events, dropoff_location)
 
     daily_logs = _build_daily_logs(events, miles_to_pickup + miles_to_dropoff)
-    return events, daily_logs
+
+    hos_remaining = {
+        "cycle_hours_remaining":        round(max(0.0, MAX_CYCLE - state.cycle_hours), 2),
+        "drive_window_remaining":       round(max(0.0, MAX_DRIVE_WINDOW - state.drive_window), 2),
+        "drive_since_break_remaining":  round(max(0.0, MAX_DRIVE_SINCE_BREAK - state.drive_since_break), 2),
+        "cycle_hours_used":             round(min(MAX_CYCLE, state.cycle_hours), 2),
+    }
+    return events, daily_logs, hos_remaining
 
 
 # ── driving segment ──────────────────────────────────────────────────────────

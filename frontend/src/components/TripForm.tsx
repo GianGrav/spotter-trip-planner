@@ -12,11 +12,14 @@ export function TripForm({ onSubmit, loading }: Props) {
   const { lang } = useApp();
   const tx = useT(lang);
 
+  const today = new Date().toISOString().split("T")[0];
+
   const [form, setForm] = useState<TripFormData>({
     current_location: "",
     pickup_location: "",
     dropoff_location: "",
     cycle_hours_used: 0,
+    trip_start_date: today,
   });
 
   const set = (k: keyof TripFormData) =>
@@ -72,6 +75,17 @@ export function TripForm({ onSubmit, loading }: Props) {
           step={0.5}
           value={form.cycle_hours_used}
           onChange={set("cycle_hours_used")}
+          required
+        />
+      </div>
+
+      <div>
+        <label className={labelCls}>{tx.tripStartDate}</label>
+        <input
+          className={inputCls}
+          type="date"
+          value={form.trip_start_date}
+          onChange={set("trip_start_date")}
           required
         />
       </div>

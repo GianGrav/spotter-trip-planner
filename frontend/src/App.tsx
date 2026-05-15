@@ -7,6 +7,7 @@ import { TripForm } from "./components/TripForm";
 import { RouteMap } from "./components/RouteMap";
 import { DailyLogSheet } from "./components/DailyLogSheet";
 import { TripTimeline } from "./components/TripTimeline";
+import { HosRemainingCard } from "./components/HosRemaining";
 
 // ── HOS stats bar ─────────────────────────────────────────────────────────────
 function HosStats({ plan }: { plan: TripPlanResponse }) {
@@ -44,6 +45,15 @@ function HosStats({ plan }: { plan: TripPlanResponse }) {
   );
 }
 
+function logDate(isoDate: string, dayIndex: number, lang: string): string {
+  if (!isoDate) return `Day ${dayIndex + 1}`;
+  const d = new Date(`${isoDate}T00:00:00`);
+  d.setDate(d.getDate() + dayIndex);
+  return d.toLocaleDateString(lang === "es" ? "es-AR" : "en-US", {
+    weekday: "short", month: "short", day: "numeric", year: "numeric",
+  });
+}
+
 function fmtDuration(h: number): string {
   const d = Math.floor(h / 24);
   const rem = h % 24;
@@ -75,6 +85,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
   const [plan, setPlan]       = useState<TripPlanResponse | null>(null);
+  const [startDate, setStartDate] = useState<string>("");
   const [activeTab, setActiveTab] = useState<"map" | "logs" | "timeline">("map");
 
   async function handleSubmit(form: TripFormData) {
@@ -84,6 +95,7 @@ export default function App() {
     try {
       const result = await planTrip(form);
       setPlan(result);
+      setStartDate(form.trip_start_date);
       setActiveTab("map");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unknown error");
@@ -193,15 +205,32 @@ export default function App() {
                 {activeTab === "map" && <RouteMap plan={plan} />}
 
                 {activeTab === "logs" && (
-                  <div className="space-y-6">
-                    {plan.daily_logs.map((log, i) => (
-                      <div key={i}>
-                        <h3 className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">
-                          {tx.dayLabel} {i + 1}
-                        </h3>
-                        <DailyLogSheet log={log} tripMiles={plan.total_miles} />
-                      </div>
-                    ))}
+                  <div>
+                    <div className="mb-4 flex justify-end no-print">
+                      <button
+                        onClick={() => window.print()}
+                        className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                      >
+                        🖨️ {tx.printLogs}
+                      </button>
+                    </div>
+                    <div id="print-logs" className="space-y-6">
+                      {plan.daily_logs.map((log, i) => (
+                        <div key={i}>
+                          <h3 className="mb-2 text-sm font-semibold text-gray-700 no-print dark:text-gray-300">
+                            {logDate(startDate, i, lang)}
+                          </h3>
+                          <DailyLogSheet
+                            log={log}
+                            tripMiles={plan.total_miles}
+                            actualDate={logDate(startDate, i, lang)}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-6 no-print">
+                      <HosRemainingCard hos={plan.hos_remaining} />
+                    </div>
                   </div>
                 )}
 

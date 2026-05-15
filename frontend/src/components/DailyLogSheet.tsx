@@ -49,13 +49,15 @@ function hourLabel(h: number): string {
 interface Props {
   log: DailyLogData;
   tripMiles?: number;
+  actualDate?: string;  // formatted string e.g. "Mon May 19, 2026"
 }
 
-export function DailyLogSheet({ log, tripMiles }: Props) {
+export function DailyLogSheet({ log, tripMiles, actualDate }: Props) {
   const { lang } = useApp();
   const tx = useT(lang);
   const ROW_LABELS = tx.logRowLabels;
   const { date, total_miles, grid_segments, remarks, totals } = log;
+  const displayDate = actualDate ?? date;
 
   return (
     <div className="overflow-x-auto rounded-lg border border-gray-300 bg-white shadow">
@@ -72,7 +74,7 @@ export function DailyLogSheet({ log, tripMiles }: Props) {
           {tx.log24h}
         </text>
         <text x={350} y={22} fontSize={11} fontWeight="bold">
-          {date}
+          {displayDate}
         </text>
         <text x={350} y={36} fontSize={9} fill="#555">
           {tx.logOriginal}

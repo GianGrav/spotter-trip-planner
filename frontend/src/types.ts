@@ -49,6 +49,13 @@ export interface Waypoint {
   label: string;
 }
 
+export interface HosRemaining {
+  cycle_hours_remaining: number;
+  drive_window_remaining: number;
+  drive_since_break_remaining: number;
+  cycle_hours_used: number;
+}
+
 export interface TripPlanResponse {
   events: TripEvent[];
   route: {
@@ -56,6 +63,7 @@ export interface TripPlanResponse {
     waypoints: Waypoint[];
   };
   daily_logs: DailyLogData[];
+  hos_remaining: HosRemaining;
   total_miles: number;
   estimated_duration_hours: number;
 }
@@ -65,4 +73,5 @@ export interface TripFormData {
   pickup_location: string;
   dropoff_location: string;
   cycle_hours_used: number;
+  trip_start_date: string;  // ISO date: YYYY-MM-DD — used client-side only for log display
 }
