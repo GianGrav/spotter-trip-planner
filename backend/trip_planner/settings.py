@@ -17,6 +17,7 @@ ALLOWED_HOSTS = [h.strip() for h in _allowed.split(",") if h.strip()]
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
+    "django.contrib.staticfiles",
     "corsheaders",
     "rest_framework",
     "api",
